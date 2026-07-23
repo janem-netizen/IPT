@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DialSense — Outbound Intelligence (clickable mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#182741; --bg:#F5F6F3; --card:#FFFFFF; --line:#E4E7EC;
+  --brand:#2D4FA1; --brand-ink:#1E3670;
+  --live:#0F8A63; --live-bg:#E4F4EE;
+  --vm:#B47C15; --vm-bg:#F8F0DC;
+  --unr:#C2513F; --unr-bg:#F9E8E5;
+  --inv:#7A8699; --inv-bg:#EEF0F3;
+  --muted:#7A8699;
+  --sans:'Manrope',-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+button{font-family:var(--sans);cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- generic ---------- */
+.mono{font-family:var(--mono)}
+.btn{border:none;border-radius:8px;padding:10px 18px;font-weight:700;font-size:14px}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-ink)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:22px;font-weight:800}
+h2{font-size:16px;font-weight:800}
+
+/* ---------- verdict chips ---------- */
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%}
+.chip.live{background:var(--live-bg);color:var(--live)} .chip.live::before{background:var(--live)}
+.chip.vm{background:var(--vm-bg);color:var(--vm)} .chip.vm::before{background:var(--vm)}
+.chip.unr{background:var(--unr-bg);color:var(--unr)} .chip.unr::before{background:var(--unr)}
+.chip.inv{background:var(--inv-bg);color:var(--inv)} .chip.inv::before{background:var(--inv)}
+
+/* signal-bar confidence meter */
+.sig{display:inline-flex;align-items:flex-end;gap:2px;height:14px;vertical-align:middle}
+.sig i{width:3px;border-radius:1px;background:var(--line)}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:7px}.sig i:nth-child(3){height:10px}.sig i:nth-child(4){height:13px}
+.sig[data-lvl="1"] i:nth-child(-n+1),.sig[data-lvl="2"] i:nth-child(-n+2),
+.sig[data-lvl="3"] i:nth-child(-n+3),.sig[data-lvl="4"] i:nth-child(-n+4){background:var(--live)}
+.sig.low[data-lvl] i{background:var(--line)}
+.sig.low[data-lvl="1"] i:nth-child(-n+1),.sig.low[data-lvl="2"] i:nth-child(-n+2){background:var(--vm)}
+
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:50}
+#login .panel{width:380px;max-width:92vw;background:var(--card);border-radius:16px;padding:36px}
+.wordmark{font-family:var(--mono);font-weight:600;font-size:18px;color:var(--ink)}
+.wordmark b{color:var(--brand)}
+.wordmark .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-left:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+#login label{display:block;font-weight:700;font-size:12.5px;margin:16px 0 6px}
+#login input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-family:var(--sans)}
+#login input.mono{font-family:var(--mono)}
+#login .btn{width:100%;margin-top:22px}
+#login .note{margin-top:18px;font-size:12px;color:var(--muted)}
+.login-tag{color:#8fa0c5;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;position:absolute;bottom:28px;left:0;right:0;text-align:center}
+
+/* ---------- app shell ---------- */
+#app{display:none;min-height:100vh}
+#app.on{display:flex}
+.side{width:216px;background:var(--ink);color:#C6D0E2;padding:22px 14px;display:flex;flex-direction:column;flex-shrink:0}
+.side .wordmark{color:#fff;padding:0 10px 22px}
+.side .wordmark b{color:#8FB0FF}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;color:#C6D0E2;text-align:left;padding:10px;border-radius:8px;font-size:13.5px;font-weight:600}
+.nav button svg{flex-shrink:0;opacity:.75}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.on{background:rgba(143,176,255,.16);color:#fff}
+.side .foot{margin-top:auto;padding:10px;font-size:11.5px;color:#7F8DA8;font-family:var(--mono)}
+.main{flex:1;padding:26px 34px 60px;max-width:1120px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.crumb{font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink)}
+.avatar{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px}
+.avatar span{width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.demo-ribbon{background:#FFF6DE;border:1px solid #EAD9A8;color:#7A5B0E;border-radius:10px;padding:8px 14px;font-size:12.5px;margin-bottom:20px;display:flex;justify-content:space-between;gap:10px}
+.demo-ribbon button{background:none;border:none;font-weight:800;color:#7A5B0E}
+
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- dashboard ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{padding:16px 18px}
+.kpi .v{font-family:var(--mono);font-size:24px;font-weight:600;margin-top:4px}
+.kpi .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.kpi .v em{font-style:normal;font-size:13px;color:var(--live)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:#FAFBF9}
+.minibar{display:flex;height:6px;border-radius:3px;overflow:hidden;width:120px;background:var(--inv-bg)}
+.minibar i{height:100%}
+.status{font-family:var(--mono);font-size:11.5px;font-weight:600}
+.status.run{color:var(--live)} .status.run::before{content:"● ";animation:pulse 2s infinite}
+.status.sched{color:var(--vm)} .status.done{color:var(--muted)}
+.sect-head{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}
+
+/* ---------- wizard ---------- */
+.steps{display:flex;gap:8px;margin-bottom:20px}
+.steps span{font-family:var(--mono);font-size:11.5px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.steps span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps span.done{color:var(--live);border-color:var(--live)}
+.wizgrid{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+.wizmain{padding:22px}
+.wizmain h2{margin-bottom:14px}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;font-size:12.5px;margin-bottom:6px}
+.field .hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+.field input[type=text],.field input[type=time],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;font-family:var(--sans);background:#fff}
+.field textarea{font-family:var(--mono);font-size:13px;min-height:74px;resize:vertical}
+.srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.srccard{border:1.5px solid var(--line);border-radius:10px;padding:16px;cursor:pointer}
+.srccard.on{border-color:var(--brand);background:#F4F7FE}
+.srccard h3{font-size:13.5px;margin-bottom:4px}
+.srccard p{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.daychip{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 12px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--muted)}
+.daychip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.timegrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.summary{padding:18px;position:sticky;top:20px}
+.summary h2{font-size:13px;margin-bottom:12px}
+.summary .row{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.summary .row:last-of-type{border-bottom:none}
+.summary .row b{font-family:var(--mono);font-weight:600}
+.summary .cost{margin-top:12px;background:var(--live-bg);border-radius:8px;padding:12px;font-size:12.5px;color:var(--live)}
+.summary .cost b{font-family:var(--mono);font-size:17px;display:block}
+.wiznav{display:flex;justify-content:space-between;margin-top:20px}
+
+/* ---------- launch overlay ---------- */
+#launchov{position:fixed;inset:0;background:rgba(24,39,65,.94);display:none;align-items:center;justify-content:center;z-index:60}
+#launchov.on{display:flex}
+.pipe{width:520px;max-width:92vw;text-align:center;color:#fff}
+.pipe h2{font-size:19px;margin-bottom:26px;font-weight:800}
+.pipesteps{display:flex;justify-content:space-between;gap:8px;margin-bottom:30px}
+.pstep{flex:1}
+.pstep .dot{width:40px;height:40px;margin:0 auto 8px;border-radius:50%;border:2px solid #44526F;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;color:#8B99B5;transition:all .3s}
+.pstep .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8B99B5;transition:color .3s}
+.pstep.lit .dot{border-color:var(--live);background:var(--live);color:#fff;box-shadow:0 0 0 6px rgba(15,138,99,.25)}
+.pstep.lit .lbl{color:#fff}
+#launchdone{display:none}
+#launchdone .big{font-size:44px;margin-bottom:8px}
+#launchdone p{color:#B9C4DA;margin-bottom:22px;font-size:13.5px}
+
+/* ---------- results ---------- */
+.res-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.spectrum{padding:20px 22px;margin-bottom:16px}
+.specbar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:14px 0 12px}
+.specbar i{transition:flex .4s}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:3px}
+.legend b{font-family:var(--mono);font-weight:600}
+.res-stats{display:flex;gap:26px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.res-stats b{font-family:var(--mono);color:var(--ink);font-weight:600}
+.filterbar{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.filterbar button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted)}
+.filterbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- drawer (call detail) ---------- */
+#scrim{position:fixed;inset:0;background:rgba(24,39,65,.4);display:none;z-index:40}
+#scrim.on{display:block}
+#drawer{position:fixed;top:0;right:-480px;width:460px;max-width:94vw;height:100vh;background:var(--card);z-index:45;transition:right .28s ease;overflow-y:auto;border-left:1px solid var(--line);padding:26px}
+#drawer.on{right:0}
+#drawer .close{position:absolute;top:18px;right:18px;background:none;border:none;font-size:20px;color:var(--muted)}
+.dhead h2{font-size:17px}
+.dhead .mono{color:var(--muted);font-size:12.5px;margin-top:2px}
+.dsect{margin-top:20px}
+.dsect .eyebrow{margin-bottom:10px}
+.timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.tl{position:relative;padding-bottom:14px;font-size:12.5px}
+.tl::before{content:"";position:absolute;left:-22px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--live)}
+.tl .t{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.transcript{background:#F7F8F5;border-radius:10px;padding:14px;font-size:13px}
+.transcript .who{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.transcript p{margin-bottom:10px}
+.verdictbox{background:var(--ink);color:#C9E9DD;border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:1.8}
+.verdictbox .k{color:#8B99B5}
+.verdictbox .g{color:#5FD3AC}
+.audio{display:flex;align-items:center;gap:12px;background:#F7F8F5;border-radius:10px;padding:10px 14px}
+.audio button{width:34px;height:34px;border-radius:50%;border:none;background:var(--brand);color:#fff;font-size:13px}
+.audio .track{flex:1;height:4px;border-radius:2px;background:var(--line);position:relative}
+.audio .track i{position:absolute;left:0;top:0;height:100%;width:34%;background:var(--brand);border-radius:2px}
+.audio .t{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.syncok{display:inline-flex;align-items:center;gap:7px;background:var(--live-bg);color:var(--live);border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700}
+
+/* ---------- usage ---------- */
+.usagegrid{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.ubreak .row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.ubreak .row b{font-family:var(--mono);font-weight:600}
+.ubreak .row:last-child{border-bottom:none;font-weight:800}
+.ubar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 16px}
+.settings-stub{padding:22px}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.setrow:last-child{border-bottom:none}
+.setrow .d{color:var(--muted);font-size:12px;margin-top:2px}
+.pill-ok{font-family:var(--mono);font-size:11.5px;color:var(--live);background:var(--live-bg);padding:4px 10px;border-radius:99px;font-weight:600}
+.pill-soon{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--inv-bg);padding:4px 10px;border-radius:99px;font-weight:600}
+
+@media (max-width: 860px){
+  #app.on{flex-direction:column}
+  .side{width:100%;flex-direction:row;align-items:center;gap:6px;padding:10px 12px;overflow-x:auto}
+  .side .wordmark{padding:0 8px 0 0;white-space:nowrap}
+  .nav{display:flex;gap:4px}
+  .nav button{white-space:nowrap;padding:8px 10px}
+  .side .foot{display:none}
+  .main{padding:18px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .wizgrid,.usagegrid{grid-template-columns:1fr}
+  .summary{position:static}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="panel">
+    <div class="wordmark">dial<b>sense</b><span class="pulse"></span></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:4px">Outbound intelligence · working title</p>
+    <label for="em">Work email</label>
+    <input id="em" class="mono" type="text" value="sales.manager@acme-insurance.com">
+    <label for="pw">Password</label>
+    <input id="pw" class="mono" type="password" value="••••••••••">
+    <button type="button" class="btn btn-primary" onclick="signIn()">Sign in</button>
+    <p class="note">Accounts are provisioned by your DialSense contact. Self-registration arrives in phase 2.</p>
+  </div>
+  <div class="login-tag">Clickable mockup · sample data · AltheraCode for review, Jul 2026</div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <aside class="side">
+    <div class="wordmark">dial<b>sense</b></div>
+    <nav class="nav">
+      <button type="button" id="nav-dash" class="on" onclick="go('dash')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Campaigns</button>
+      <button type="button" id="nav-res" onclick="go('res')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><path d="M6 16v-5"/><path d="M11 16V8"/><path d="M16 16v-8"/><path d="M21 16V4"/></svg>
+        Results</button>
+      <button type="button" id="nav-usage" onclick="go('usage')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Usage</button>
+      <button type="button" id="nav-set" onclick="go('set')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>
+        Settings</button>
+    </nav>
+    <div class="foot">acme-insurance<br>MVP · v0.1</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb" id="crumb"><b>Campaigns</b></div>
+      <div class="avatar">Dana R.<span>DR</span></div>
+    </div>
+    <div class="demo-ribbon" id="ribbon">
+      <div>Demo mode — everything below is sample data. This mockup shows the MVP user journey; visual design will be refined during week 4–5.</div>
+      <button type="button" onclick="document.getElementById('ribbon').style.display='none'">✕</button>
+    </div>
+
+    <!-- ========== VIEW: DASHBOARD ========== -->
+    <section class="view on" id="v-dash">
+      <div class="kpis">
+        <div class="card kpi"><div class="eyebrow">Contacts validated · July</div><div class="v">12,840</div><div class="d">across 4 campaigns</div></div>
+        <div class="card kpi"><div class="eyebrow">Live-human rate</div><div class="v">23.4% <em>▲ 2.1</em></div><div class="d">answered by the right person</div></div>
+        <div class="card kpi"><div class="eyebrow">Avg confidence</div><div class="v">0.91</div><div class="d">verdict certainty, 0–1</div></div>
+        <div class="card kpi"><div class="eyebrow">Cost per contact</div><div class="v">$0.036</div><div class="d">vs. $0.35 previous stack</div></div>
+      </div>
+
+      <div class="sect-head">
+        <h1>Campaigns</h1>
+        <button type="button" class="btn btn-primary" onclick="startWizard()">+ New campaign</button>
+      </div>
+      <div class="card tablewrap">
+        <table>
+          <thead><tr><th>Campaign</th><th>Source</th><th>Contacts</th><th>Verdicts</th><th>Status</th><th>Last activity</th></tr></thead>
+          <tbody id="camp-rows">
+            <tr class="click" onclick="openResults('July renewals — TX list','run')">
+              <td><b>July renewals — TX list</b></td><td>HubSpot</td><td class="mono">4,120</td>
+              <td><div class="minibar"><i style="flex:23;background:var(--live)"></i><i style="flex:41;background:var(--vm)"></i><i style="flex:22;background:var(--unr)"></i><i style="flex:14;background:#C7CDD6"></i></div></td>
+              <td><span class="status run">Running · 61%</span></td><td class="mono">2 min ago</td>
+            </tr>
+            <tr class="click" onclick="openResults('Q3 win-back — Agency B','sched')">
+              <td><b>Q3 win-back — Agency B</b></td><td>CSV upload</td><td class="mono">1,860</td>
+              <td><span style="color:var(--muted);font-size:12px">starts Jul 22, 9:00 CT</span></td>
+              <td><span class="status sched">Scheduled</span></td><td class="mono">—</td>
+            </tr>
+            <tr class="click" onclick="openResults('June expiries — FL','done')">
+              <td><b>June expiries — FL</b></td><td>HubSpot</td><td class="mono">6,480</td>
+              <td><div class="minibar"><i style="flex:24;background:var(--live)"></i><i style="flex:39;background:var(--vm)"></i><i style="flex:21;background:var(--unr)"></i><i style="flex:16;background:#C7CDD6"></i></div></td>
+              <td><span class="status done">Completed</span></td><td class="mono">Jul 12</td>
+            </tr>
+            <tr class="click" onclick="openResults('Stale leads cleanup','done')">
+              <td><b>Stale leads cleanup</b></td><td>CSV upload</td><td class="mono">2,240</td>
+              <td><div class="minibar"><i style="flex:11;background:var(--live)"></i><i style="flex:28;background:var(--vm)"></i><i style="flex:34;background:var(--unr)"></i><i style="flex:27;background:#C7CDD6"></i></div></td>
+              <td><span class="status done">Completed</span></td><td class="mono">Jul 3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== VIEW: WIZARD ========== -->
+    <section class="view" id="v-wiz">
+      <div class="sect-head"><h1>New campaign</h1><button type="button" class="btn btn-ghost" onclick="go('dash')">Cancel</button></div>
+      <div class="steps">
+        <span id="st1" class="on">1 · Source</span><span id="st2">2 · Schedule</span><span id="st3">3 · Script &amp; launch</span>
+      </div>
+
+      <div class="wizgrid">
+        <div>
+          <!-- step 1 -->
+          <div class="card wizmain" id="wstep1">
+            <h2>Where is the list coming from?</h2>
+            <div class="srcgrid">
+              <div class="srccard on" id="src-hs" onclick="pickSrc('hs')" role="button" tabindex="0">
+                <h3>HubSpot list</h3><p>Pull an existing list. Verdicts are written back to each contact automatically.</p>
+              </div>
+              <div class="srccard" id="src-csv" onclick="pickSrc('csv')" role="button" tabindex="0">
+                <h3>CSV upload</h3><p>Upload a file with name + phone. Results downloadable as CSV.</p>
+              </div>
+            </div>
+            <div class="field" id="f-hs" style="margin-top:16px">
+              <label for="hslist">HubSpot list</label>
+              <select id="hslist" onchange="updCount()">
+                <option data-n="2380">August renewals — Gulf region (2,380 contacts)</option>
+                <option data-n="4120">Q3 cold outreach master (4,120 contacts)</option>
+                <option data-n="960">Referral follow-ups (960 contacts)</option>
+              </select>
+              <div class="hint">Contacts with a Trestle activity score below 70 are excluded before dialing — you don't pay for dead numbers.</div>
+            </div>
+            <div class="field" id="f-csv" style="display:none;margin-top:16px">
+              <label>File</label>
+              <div style="border:1.5px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--muted);font-size:13px">
+                Drop a CSV here or <b style="color:var(--brand)">browse</b> · columns: first_name, last_name, phone
+              </div>
+            </div>
+            <div class="wiznav"><span></span><button type="button" class="btn btn-primary" onclick="wiz(2)">Next · Schedule</button></div>
+          </div>
+
+          <!-- step 2 -->
+          <div class="card wizmain" id="wstep2" style="display:none">
+            <h2>When can we dial?</h2>
+            <div class="timegrid">
+              <div class="field"><label for="tfrom">From</label><input id="tfrom" type="time" value="09:00" class="mono"></div>
+              <div class="field"><label for="tto">To</label><input id="tto" type="time" value="21:00" class="mono"></div>
+              <div class="field"><label for="tz">Contact timezone</label>
+                <select id="tz"><option>Detect from area code</option><option>US Central</option><option>US Eastern</option></select></div>
+            </div>
+            <div class="field"><label>Days</label>
+              <div class="chips">
+                <button type="button" class="daychip on" onclick="this.classList.toggle('on')">Mon</button>
+                <button type="button" class="daychip on" onclick="this.classList.toggle('on')">Tue</button>
+                <button type="button" class="daychip on" onclick="this.classList.toggle('on')">Wed</button>
+                <button type="button" class="daychip on" onclick="this.classList.toggle('on')">Thu</button>
+                <button type="button" class="daychip on" onclick="this.classList.toggle('on')">Fri</button>
+                <button type="button" class="daychip" onclick="this.classList.toggle('on')">Sat</button>
+                <button type="button" class="daychip" onclick="this.classList.toggle('on')">Sun</button>
+              </div>
+            </div>
+            <div class="timegrid">
+              <div class="field"><label for="retries">Retries per number</label>
+                <select id="retries"><option>2 attempts, 4h apart</option><option>1 attempt</option><option>3 attempts, next day</option></select></div>
+              <div class="field"><label for="cap">Daily throughput cap</label>
+                <select id="cap"><option>Auto (paced to line limits)</option><option>500 / day</option><option>1,000 / day</option></select></div>
+              <div></div>
+            </div>
+            <div class="hint" style="font-size:11.5px;color:var(--muted)">Dialing is paced automatically against carrier rate limits — large lists finish within one business day.</div>
+            <div class="wiznav">
+              <button type="button" class="btn btn-ghost" onclick="wiz(1)">Back</button>
+              <button type="button" class="btn btn-primary" onclick="wiz(3)">Next · Script</button>
+            </div>
+          </div>
+
+          <!-- step 3 -->
+          <div class="card wizmain" id="wstep3" style="display:none">
+            <h2>Verification script</h2>
+            <div class="field">
+              <label for="script">One question, asked only when a human answers</label>
+              <textarea id="script">Hi — is this {first_name}?</textarea>
+              <div class="hint">The answer is transcribed and matched against the CRM record. No selling, no follow-up questions — a verification touch, not a sales call.</div>
+            </div>
+            <div class="field">
+              <label>After the verdict</label>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+                <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" checked> Write verdict &amp; confidence back to HubSpot contact</label>
+                <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" checked> Tag invalid numbers <span class="mono" style="font-size:11.5px;background:var(--inv-bg);padding:1px 6px;border-radius:4px">do-not-dial</span></label>
+                <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox"> Notify me by email when the campaign completes</label>
+              </div>
+            </div>
+            <div class="wiznav">
+              <button type="button" class="btn btn-ghost" onclick="wiz(2)">Back</button>
+              <button type="button" class="btn btn-primary" onclick="launch()">Launch campaign</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- summary rail -->
+        <div class="card summary">
+          <h2 class="eyebrow">Campaign summary</h2>
+          <div class="row"><span>Source</span><b id="sum-src">HubSpot list</b></div>
+          <div class="row"><span>Contacts</span><b id="sum-n">2,380</b></div>
+          <div class="row"><span>Window</span><b>09:00–21:00, Mon–Fri</b></div>
+          <div class="row"><span>Retries</span><b>2 × 4h</b></div>
+          <div class="row"><span>Est. completion</span><b>1 business day</b></div>
+          <div class="cost">Estimated cost<b id="sum-cost">$85.70</b>at $0.036 per validated contact</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW: RESULTS ========== -->
+    <section class="view" id="v-res">
+      <div class="res-head">
+        <div>
+          <h1 id="res-title">July renewals — TX list</h1>
+          <div class="crumb" style="margin-top:2px">HubSpot · 4,120 contacts · <span class="status run" id="res-status">Running · 61%</span></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-ghost">Export CSV</button>
+          <button type="button" class="btn btn-ghost" onclick="go('dash')">All campaigns</button>
+        </div>
+      </div>
+
+      <div class="card spectrum">
+        <div class="eyebrow">Line spectrum · 2,513 calls processed</div>
+        <div class="specbar">
+          <i style="flex:23;background:var(--live)" title="Live human 23%"></i>
+          <i style="flex:41;background:var(--vm)" title="Voicemail 41%"></i>
+          <i style="flex:22;background:var(--unr)" title="Unreachable 22%"></i>
+          <i style="flex:14;background:#C7CDD6" title="Invalid 14%"></i>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--live)"></i>Live human <b>578 · 23%</b></span>
+          <span><i style="background:var(--vm)"></i>Voicemail <b>1,030 · 41%</b></span>
+          <span><i style="background:var(--unr)"></i>Unreachable <b>553 · 22%</b></span>
+          <span><i style="background:#C7CDD6"></i>Invalid number <b>352 · 14%</b></span>
+        </div>
+        <div class="res-stats">
+          <span>Avg confidence <b>0.91</b></span>
+          <span>Name match on live calls <b>94%</b></span>
+          <span>Cost so far <b>$90.47</b></span>
+          <span>Rep time saved (est.) <b>≈ 64 h</b></span>
+        </div>
+      </div>
+
+      <div class="filterbar" id="filters">
+        <button type="button" class="on" onclick="filterCalls('all',this)">All</button>
+        <button type="button" onclick="filterCalls('live',this)">Live human</button>
+        <button type="button" onclick="filterCalls('vm',this)">Voicemail</button>
+        <button type="button" onclick="filterCalls('unr',this)">Unreachable</button>
+        <button type="button" onclick="filterCalls('inv',this)">Invalid</button>
+      </div>
+
+      <div class="card tablewrap">
+        <table>
+          <thead><tr><th>Contact</th><th>Number</th><th>Attempt</th><th>Verdict</th><th>Name match</th><th>Confidence</th><th>Cost</th></tr></thead>
+          <tbody id="call-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== VIEW: USAGE ========== -->
+    <section class="view" id="v-usage">
+      <div class="sect-head"><h1>Usage · July 2026</h1></div>
+      <div class="usagegrid">
+        <div class="card" style="padding:22px">
+          <div class="eyebrow">Month to date</div>
+          <div style="display:flex;gap:34px;margin:12px 0 6px;flex-wrap:wrap">
+            <div><div class="mono" style="font-size:26px;font-weight:600">12,840</div><div style="font-size:12px;color:var(--muted)">contacts validated</div></div>
+            <div><div class="mono" style="font-size:26px;font-weight:600">14,620</div><div style="font-size:12px;color:var(--muted)">total dial attempts</div></div>
+            <div><div class="mono" style="font-size:26px;font-weight:600">$462.24</div><div style="font-size:12px;color:var(--muted)">usage cost</div></div>
+          </div>
+          <div class="ubar">
+            <i style="flex:66;background:var(--brand)" title="Telephony"></i>
+            <i style="flex:12;background:var(--live)" title="Transcription"></i>
+            <i style="flex:2;background:var(--vm)" title="AI reasoning"></i>
+            <i style="flex:20;background:#C7CDD6" title="Number lookups"></i>
+          </div>
+          <div class="ubreak">
+            <div class="row"><span>Telephony (dial + machine detection + recording)</span><b>$305.08</b></div>
+            <div class="row"><span>Transcription</span><b>$55.21</b></div>
+            <div class="row"><span>AI reasoning</span><b>$9.13</b></div>
+            <div class="row"><span>Number lookups</span><b>$92.82</b></div>
+            <div class="row"><span>Total · $0.036 avg per validated contact</span><b>$462.24</b></div>
+          </div>
+        </div>
+        <div class="card" style="padding:22px">
+          <div class="eyebrow">Invoicing</div>
+          <p style="font-size:13px;margin:10px 0 14px">Usage is metered per validated contact. Your July invoice will be issued on Aug 1 by your account manager.</p>
+          <div class="row" style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-top:1px dashed var(--line)"><span>Estimated invoice</span><b class="mono">$462.24</b></div>
+          <div style="margin-top:14px"><span class="pill-soon">In-app billing · phase 2</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW: SETTINGS ========== -->
+    <section class="view" id="v-set">
+      <div class="sect-head"><h1>Settings</h1></div>
+      <div class="card settings-stub">
+        <div class="setrow">
+          <div><b>HubSpot connection</b><div class="d">acme-insurance.hubspot.com · verdicts sync every 15 min</div></div>
+          <span class="pill-ok">Connected</span>
+        </div>
+        <div class="setrow">
+          <div><b>Default calling window</b><div class="d">09:00–21:00, contact's local timezone</div></div>
+          <button type="button" class="btn btn-ghost">Edit</button>
+        </div>
+        <div class="setrow">
+          <div><b>Caller ID numbers</b><div class="d">3 verified numbers · rotation enabled</div></div>
+          <button type="button" class="btn btn-ghost">Manage</button>
+        </div>
+        <div class="setrow">
+          <div><b>Team &amp; roles</b><div class="d">Multiple users and read-only roles</div></div>
+          <span class="pill-soon">Phase 2</span>
+        </div>
+        <div class="setrow">
+          <div><b>API access</b><div class="d">Open API for your own CRM or dialer integration</div></div>
+          <span class="pill-soon">Phase 2</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= LAUNCH OVERLAY ================= -->
+<div id="launchov">
+  <div class="pipe">
+    <div id="launchrun">
+      <h2>Launching “August renewals — Gulf region”</h2>
+      <div class="pipesteps">
+        <div class="pstep" id="p1"><div class="dot">1</div><div class="lbl">Dial</div></div>
+        <div class="pstep" id="p2"><div class="dot">2</div><div class="lbl">Detect</div></div>
+        <div class="pstep" id="p3"><div class="dot">3</div><div class="lbl">Transcribe</div></div>
+        <div class="pstep" id="p4"><div class="dot">4</div><div class="lbl">Reason</div></div>
+        <div class="pstep" id="p5"><div class="dot">5</div><div class="lbl">Sync CRM</div></div>
+      </div>
+      <p style="color:#8B99B5;font-family:var(--mono);font-size:12px" id="launchmsg">Reserving line capacity…</p>
+    </div>
+    <div id="launchdone">
+      <div class="big">✓</div>
+      <h2>Campaign is live</h2>
+      <p>2,380 contacts queued · first verdicts will appear within minutes.<br>Estimated completion: today by 6:40 PM CT.</p>
+      <button type="button" class="btn btn-primary" onclick="afterLaunch()">View live results</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CALL DETAIL DRAWER ================= -->
+<div id="scrim" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-label="Call detail">
+  <button type="button" class="close" onclick="closeDrawer()">✕</button>
+  <div class="dhead">
+    <h2 id="d-name">Maria Gonzalez</h2>
+    <div class="mono" id="d-num">(512) 555-0184 · attempt 1 of 2</div>
+  </div>
+
+  <div class="dsect">
+    <div class="eyebrow">Verdict</div>
+    <div class="verdictbox" id="d-verdict">
+<span class="k">classification</span>: <span class="g">"live_human"</span><br>
+<span class="k">correct_person</span>: <span class="g">true</span><br>
+<span class="k">name_match</span>: <span class="g">0.94</span><br>
+<span class="k">valid_number</span>: <span class="g">true</span><br>
+<span class="k">confidence</span>: <span class="g">0.92</span>
+    </div>
+  </div>
+
+  <div class="dsect">
+    <div class="eyebrow">Recording · 0:11</div>
+    <div class="audio">
+      <button type="button" title="Play">▶</button>
+      <div class="track"><i></i></div>
+      <span class="t">0:04 / 0:11</span>
+    </div>
+  </div>
+
+  <div class="dsect">
+    <div class="eyebrow">Transcript</div>
+    <div class="transcript">
+      <div class="who">DialSense</div>
+      <p>“Hi — is this Maria?”</p>
+      <div class="who">Answered</div>
+      <p style="margin-bottom:0">“Yes, this is Maria, who's calling?”</p>
+    </div>
+  </div>
+
+  <div class="dsect">
+    <div class="eyebrow">Call timeline</div>
+    <div class="timeline">
+      <div class="tl"><div class="t">14:02:11</div>Queued · inside 09:00–21:00 CT window</div>
+      <div class="tl"><div class="t">14:02:13</div>Dialing via verified caller ID (512) 555-0330</div>
+      <div class="tl"><div class="t">14:02:19</div>Answered · machine detection: human</div>
+      <div class="tl"><div class="t">14:02:21</div>Verification question played</div>
+      <div class="tl"><div class="t">14:02:30</div>Call ended · recording stored</div>
+      <div class="tl"><div class="t">14:02:47</div>Transcribed · verdict computed</div>
+      <div class="tl" style="padding-bottom:0"><div class="t">14:03:02</div>Written back to HubSpot</div>
+    </div>
+  </div>
+
+  <div class="dsect">
+    <span class="syncok">✓ HubSpot contact updated — status “Verified · live”</span>
+  </div>
+</aside>
+
+<script>
+/* ---------- state (in-memory only) ---------- */
+var launched = false;
+
+/* ---------- navigation ---------- */
+function signIn(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').classList.add('on');
+}
+var views = ['dash','wiz','res','usage','set'];
+var crumbs = {dash:'<b>Campaigns</b>', wiz:'Campaigns / <b>New campaign</b>', res:'Campaigns / <b>Results</b>', usage:'<b>Usage</b>', set:'<b>Settings</b>'};
+function go(v){
+  views.forEach(function(x){
+    var el = document.getElementById('v-'+x);
+    if (el) el.classList.toggle('on', x===v);
+    var nb = document.getElementById('nav-'+x);
+    if (nb) nb.classList.toggle('on', x===v || (v==='wiz' && x==='dash'));
+  });
+  document.getElementById('crumb').innerHTML = crumbs[v];
+  closeDrawer();
+  window.scrollTo(0,0);
+}
+
+/* ---------- wizard ---------- */
+function startWizard(){ wiz(1); go('wiz'); }
+function wiz(step){
+  [1,2,3].forEach(function(s){
+    document.getElementById('wstep'+s).style.display = (s===step)?'block':'none';
+    var chip = document.getElementById('st'+s);
+    chip.className = s===step ? 'on' : (s<step ? 'done' : '');
+  });
+}
+function pickSrc(which){
+  document.getElementById('src-hs').classList.toggle('on', which==='hs');
+  document.getElementById('src-csv').classList.toggle('on', which==='csv');
+  document.getElementById('f-hs').style.display = which==='hs' ? 'block':'none';
+  document.getElementById('f-csv').style.display = which==='csv' ? 'block':'none';
+  document.getElementById('sum-src').textContent = which==='hs' ? 'HubSpot list' : 'CSV upload';
+  if (which==='csv'){ setCount(1860); } else { updCount(); }
+}
+function updCount(){
+  var sel = document.getElementById('hslist');
+  setCount(parseInt(sel.options[sel.selectedIndex].getAttribute('data-n'),10));
+}
+function setCount(n){
+  document.getElementById('sum-n').textContent = n.toLocaleString('en-US');
+  document.getElementById('sum-cost').textContent = '$' + (n*0.036).toFixed(2);
+}
+
+/* ---------- launch sequence ---------- */
+function launch(){
+  var ov = document.getElementById('launchov');
+  ov.classList.add('on');
+  document.getElementById('launchrun').style.display='block';
+  document.getElementById('launchdone').style.display='none';
+  var msgs = ['Reserving line capacity…','Warming machine detection…','Transcription pipeline ready…','Reasoning model pinned · v4.6…','Connecting HubSpot sync…'];
+  var i = 0;
+  function step(){
+    if (i>0) document.getElementById('p'+i).classList.add('lit');
+    if (i<5){ document.getElementById('launchmsg').textContent = msgs[i]; i++; setTimeout(step, 620); }
+    else { setTimeout(function(){
+        document.getElementById('launchrun').style.display='none';
+        document.getElementById('launchdone').style.display='block';
+      }, 420); }
+  }
+  step();
+}
+function afterLaunch(){
+  document.getElementById('launchov').classList.remove('on');
+  ['p1','p2','p3','p4','p5'].forEach(function(id){document.getElementById(id).classList.remove('lit');});
+  launched = true;
+  openResults('August renewals — Gulf region','run');
+}
+
+/* ---------- results ---------- */
+var calls = [
+  {n:'Maria Gonzalez', num:'(512) 555-0184', t:'14:02', v:'live', nm:'0.94', c:4, cost:'$0.041'},
+  {n:'James Whitfield', num:'(214) 555-0117', t:'13:58', v:'live', nm:'0.97', c:4, cost:'$0.043'},
+  {n:'Priya Raman', num:'(469) 555-0233', t:'13:55', v:'vm',   nm:'—',    c:4, cost:'$0.032'},
+  {n:'Robert Chen', num:'(713) 555-0090', t:'13:51', v:'live', nm:'0.88', c:3, cost:'$0.040'},
+  {n:'Angela Moore', num:'(806) 555-0341', t:'13:47', v:'unr', nm:'—',    c:4, cost:'$0.021'},
+  {n:'Derrick Hall', num:'(325) 555-0276', t:'13:44', v:'vm',  nm:'—',    c:4, cost:'$0.031'},
+  {n:'Sofia Alvarez', num:'(915) 555-0128', t:'13:40', v:'live', nm:'0.62', c:2, cost:'$0.042', low:true},
+  {n:'Thomas Reed', num:'(432) 555-0455', t:'13:37', v:'inv', nm:'—',    c:4, cost:'$0.008'},
+  {n:'Linda Park', num:'(210) 555-0199', t:'13:33', v:'vm',  nm:'—',    c:3, cost:'$0.031'},
+  {n:'Marcus Bell', num:'(972) 555-0067', t:'13:29', v:'unr', nm:'—',    c:4, cost:'$0.020'}
+];
+var chipLbl = {live:'Live human', vm:'Voicemail', unr:'Unreachable', inv:'Invalid'};
+function renderCalls(filter){
+  var tb = document.getElementById('call-rows');
+  tb.innerHTML = '';
+  calls.forEach(function(c){
+    if (filter!=='all' && c.v!==filter) return;
+    var tr = document.createElement('tr');
+    tr.className = 'click';
+    tr.onclick = function(){ openDrawer(c); };
+    tr.innerHTML =
+      '<td><b>'+c.n+'</b></td>'+
+      '<td class="mono">'+c.num+'</td>'+
+      '<td class="mono">'+c.t+'</td>'+
+      '<td><span class="chip '+c.v+'">'+chipLbl[c.v]+'</span></td>'+
+      '<td class="mono">'+c.nm+'</td>'+
+      '<td><span class="sig'+(c.low?' low':'')+'" data-lvl="'+c.c+'"><i></i><i></i><i></i><i></i></span></td>'+
+      '<td class="mono">'+c.cost+'</td>';
+    tb.appendChild(tr);
+  });
+}
+function filterCalls(f, btn){
+  var bs = document.getElementById('filters').querySelectorAll('button');
+  bs.forEach ? bs.forEach(function(b){b.classList.remove('on');}) : null;
+  for (var i=0;i<bs.length;i++){ bs[i].classList.remove('on'); }
+  btn.classList.add('on');
+  renderCalls(f);
+}
+function openResults(title, status){
+  document.getElementById('res-title').textContent = title;
+  var st = document.getElementById('res-status');
+  if (status==='run'){ st.className='status run'; st.textContent = launched && title.indexOf('August')===0 ? 'Running · just started' : 'Running · 61%'; }
+  else if (status==='sched'){ st.className='status sched'; st.textContent='Scheduled'; }
+  else { st.className='status done'; st.textContent='Completed'; }
+  renderCalls('all');
+  var bs = document.getElementById('filters').querySelectorAll('button');
+  for (var i=0;i<bs.length;i++){ bs[i].classList.toggle('on', i===0); }
+  go('res');
+}
+
+/* ---------- drawer ---------- */
+function openDrawer(c){
+  document.getElementById('d-name').textContent = c.n;
+  document.getElementById('d-num').textContent = c.num + ' · attempt 1 of 2';
+  var vb = document.getElementById('d-verdict');
+  var cls = {live:'"live_human"', vm:'"voicemail"', unr:'"unreachable"', inv:'"invalid_number"'}[c.v];
+  var cp = c.v==='live' ? 'true' : 'false';
+  var conf = {4:'0.92',3:'0.84',2:'0.62',1:'0.41'}[c.c];
+  vb.innerHTML =
+    '<span class="k">classification</span>: <span class="g">'+cls+'</span><br>'+
+    '<span class="k">correct_person</span>: <span class="g">'+cp+'</span><br>'+
+    '<span class="k">name_match</span>: <span class="g">'+(c.nm==='—'?'null':c.nm)+'</span><br>'+
+    '<span class="k">valid_number</span>: <span class="g">'+(c.v==='inv'?'false':'true')+'</span><br>'+
+    '<span class="k">confidence</span>: <span class="g">'+conf+'</span>';
+  document.getElementById('scrim').classList.add('on');
+  document.getElementById('drawer').classList.add('on');
+}
+function closeDrawer(){
+  document.getElementById('scrim').classList.remove('on');
+  document.getElementById('drawer').classList.remove('on');
+}
+document.addEventListener('keydown', function(e){ if (e.key==='Escape') closeDrawer(); });
+
+/* initial render so Results nav works before any campaign click */
+renderCalls('all');
+</script>
+</body>
+</html>
